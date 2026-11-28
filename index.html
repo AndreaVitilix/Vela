@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vela Pratica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Preparazione all'esame pratico della patente nautica a vela: barca 3D esplorabile parte per parte, teoria interattiva, manovre passo passo e quiz.">
+<meta name="theme-color" content="#0f1e28">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#barca" aria-label="Vela Pratica, vai alla barca 3D">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M15 3 L15 24 L5 24 Z" fill="currentColor"/><path d="M17 7 Q25 15 26 24 L17 24 Z" fill="var(--accent)"/><path d="M3 26 H29 L25 30 H7 Z" fill="currentColor"/></svg>
+      <span>Vela Pratica</span>
+    </a>
+    <nav class="mainnav" aria-label="Sezioni">
+      <a href="#barca" data-nav="barca">Barca 3D</a>
+      <a href="#teoria" data-nav="teoria">Teoria</a>
+      <a href="#manovre" data-nav="manovre">Manovre</a>
+      <a href="#allenati" data-nav="allenati">Allenati</a>
+    </nav>
+    <button class="theme-btn" type="button" id="themeBtn" aria-label="Cambia tema chiaro o scuro" title="Tema chiaro / scuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<noscript><p class="noscript">Questa app richiede JavaScript attivo.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

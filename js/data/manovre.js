@@ -1,0 +1,188 @@
+// Manovre passo passo. kind '3d' = sulla barca 3D; kind 'top' = schema animato visto dall'alto.
+// Pose: x, y (0–600, 0–420, nord in alto), hdg (prora in gradi), eng: avanti | indietro | folle
+
+export const MANOVRE = [
+  {
+    id: 'terzaroli', group: 'vela', kind: '3d', title: 'Presa dei terzaroli', sub: 'Riduzione della randa',
+    summary: 'La sequenza esatta di comandi e azioni per ridurre la randa in sicurezza quando il vento aumenta.',
+    camera: { pos: [-7, 7.5, 13], target: [4.2, 4.2, 0] },
+    steps: [
+      { cmd: '"Pronti alla manovra di riduzione!"', text: 'Equipaggio ai posti: drizza, amantiglio, borose e scotte.', focus: ['drizza-randa', 'amantiglio', 'borose', 'scotta-randa'], st: { twa: 70, reef: 0, vang: 0.6 } },
+      { text: 'Portarsi in <b>bolina stretta</b>: sventa parzialmente la randa e si mantiene il controllo con il fiocco, cazzato a ferro.', focus: ['fiocco', 'scotte-fiocco'], st: { twa: 48 } },
+      { text: '<b>Mollare il vang</b>: libera il boma e gli permette di muoversi verticalmente.', focus: ['vang'], st: { vang: 0 } },
+      { text: '<b>Lascare leggermente la scotta della randa</b> per togliere del tutto la pressione del vento dalla vela.', focus: ['scotta-randa'], st: { boom: 16, flapMain: true } },
+      { text: '<b>Cazzare l\'amantiglio</b> a segno: sostiene il boma, che non cadrà in pozzetto quando si molla la drizza.', focus: ['amantiglio'] },
+      { text: '<b>Lascare la drizza della randa</b> in modo controllato fino a portare la <b>brancarella di mura</b> all\'altezza della trozza e agganciarla al corno di trozza.', focus: ['drizza-randa', 'trozza', 'terzaroli'], st: { reef: 1 } },
+      { text: '<b>Cazzare a ferro e bloccare la drizza</b>: si ridà tensione all\'inferitura.', focus: ['drizza-randa', 'inferitura'] },
+      { text: '<b>Cazzare la borosa</b> della mano scelta finché la brancarella di balumina tocca il boma: diventa il nuovo angolo di scotta.', focus: ['borose', 'angolo-scotta'] },
+      { text: '<b>Lascare l\'amantiglio</b>: il boma torna a pesare sulla vela.', focus: ['amantiglio'] },
+      { text: '<b>Cazzare la scotta della randa</b> per rimettere la vela in chiaro e riprendere la rotta.', focus: ['scotta-randa'], st: { boom: null, flapMain: false } },
+      { text: '<b>Cazzare e regolare il vang</b> per stabilizzare la balumina. I gerli servono a serrare la vela raccolta sul boma.', focus: ['vang', 'gerli'], st: { vang: 0.7 } },
+    ],
+  },
+  {
+    id: 'issare', group: 'vela', kind: '3d', title: 'Issare le vele', sub: 'Uscita dal porto',
+    summary: 'Fuori dal porto, a motore e con la prua al vento, si issa la randa e poi si apre il fiocco al traverso.',
+    camera: { pos: [-10, 9, 19], target: [5, 6, 0] },
+    steps: [
+      { text: 'Fuori dal porto: <b>motore acceso</b> e barca con la <b>prua al vento</b>. Vele ancora raccolte.', focus: ['elica'], st: { twa: 4, mainHoist: 0, jibHoist: 0 } },
+      { text: 'Si coordinano chi tira la <b>drizza della randa</b> e chi recupera la coda in pozzetto.', focus: ['drizza-randa', 'winch'], st: { mainHoist: 0.45 } },
+      { text: 'Durante l\'issata si controlla che le <b>stecche</b> non si incastrino nei <b>pigri</b> (lazy jack).', focus: ['stecche', 'lazy-jack'], st: { mainHoist: 0.8 } },
+      { text: 'Randa a segno: si cazza e si blocca la drizza.', focus: ['randa', 'drizza-randa'], st: { mainHoist: 1 } },
+      { text: 'Si poggia fino al <b>traverso</b> e si apre il fiocco, poi si regolano le scotte.', focus: ['fiocco', 'scotte-fiocco'], st: { twa: 90, jibHoist: 1 } },
+    ],
+  },
+  {
+    id: 'ammainare', group: 'vela', kind: '3d', title: 'Ammainare le vele', sub: 'Rientro',
+    summary: 'La procedura contraria: prima il fiocco al traverso o al lasco, poi la randa con la prua al vento.',
+    camera: { pos: [-10, 9, 19], target: [5, 6, 0] },
+    steps: [
+      { text: 'Si ammaina (o si avvolge) prima il <b>fiocco</b>, navigando al traverso o al lasco.', focus: ['fiocco', 'scotte-fiocco'], st: { twa: 100, mainHoist: 1, jibHoist: 0 } },
+      { text: 'Si accende il <b>motore</b> di supporto.', focus: ['elica'] },
+      { text: 'Ci si porta con la <b>prua al vento</b>.', focus: ['randa'], st: { twa: 4 } },
+      { text: 'Si ammaina la <b>randa</b> lascando la drizza: lazy jack e stecche la raccolgono sul boma.', focus: ['drizza-randa', 'lazy-jack', 'randa'], st: { mainHoist: 0 } },
+      { text: 'Si serra la randa sul boma con i <b>gerli</b>.', focus: ['gerli', 'boma'] },
+    ],
+  },
+  {
+    id: 'virata', group: 'vela', kind: 'top', title: 'Virata in prua', sub: 'Vento a prua',
+    summary: 'Si cambia mure passando con la prua nel vento. La randa non richiede interventi perché è autovirante.',
+    scene: { wind: 0 },
+    steps: [
+      { who: 'Timoniere', cmd: '"Pronti alla virata!"', text: 'L\'equipaggio va alle scotte del fiocco: libera quella di sottovento dal winch e prepara la nuova scotta sul winch di sopravento.', p: { x: 390, y: 360, hdg: 315 } },
+      { who: 'Equipaggio', cmd: '"Pronti!"', text: 'Tutti ai posti.', p: { x: 390, y: 360, hdg: 315 } },
+      { who: 'Timoniere', text: '<b>Orza gradualmente</b> portando la prua verso il vento.', p: { x: 355, y: 318, hdg: 340 } },
+      { who: 'Timoniere', cmd: '"Molla il fiocco! Cazza il fiocco!"', text: 'Comando nel momento esatto in cui la linea della prua attraversa il letto del vento.', p: { x: 345, y: 285, hdg: 0 } },
+      { who: 'Equipaggio', text: 'Molla del tutto la vecchia scotta e recupera rapidamente la nuova sulle nuove mure. Il timoniere stabilizza la barca sulla nuova bolina.', p: { x: 380, y: 240, hdg: 45 } },
+    ],
+  },
+  {
+    id: 'strambata', group: 'vela', kind: 'top', title: 'Strambata', sub: 'Abbattuta, vento in poppa',
+    summary: 'Si cambia mure passando con la poppa nel vento: serve il controllo assoluto del boma.',
+    scene: { wind: 0 },
+    steps: [
+      { who: 'Timoniere', cmd: '"Pronti alla strambata!"', text: 'Si naviga in gran lasco o in poppa.', p: { x: 260, y: 70, hdg: 210 } },
+      { who: 'Equipaggio', cmd: '"Pronti!"', text: 'Randista alla scotta della randa, tailer alle scotte del fiocco.', p: { x: 260, y: 70, hdg: 210 } },
+      { who: 'Equipaggio', text: '<b>Il randista cazza la randa</b> portandola al centro, così il boma non passa violentemente da un lato all\'altro. I tailer cazzano un poco il fiocco per facilitarne il passaggio.', p: { x: 240, y: 135, hdg: 200, main: 'center' } },
+      { who: 'Timoniere', text: '<b>Poggia leggermente</b> facendo passare la poppa oltre la linea del vento: il boma cambia lato.', p: { x: 235, y: 200, hdg: 172, main: 'center' } },
+      { who: 'Equipaggio', text: 'Appena il boma cambia lato il randista <b>lasca velocemente e fluidamente</b> la scotta sulle nuove mure; i tailer invertono le scotte del fiocco.', p: { x: 262, y: 270, hdg: 150 } },
+    ],
+  },
+  {
+    id: 'cappa', group: 'vela', kind: 'top', title: 'Mettersi alla cappa', sub: 'Cappa ordinaria',
+    summary: 'La manovra di sicurezza per il cattivo tempo o un\'emergenza: immobilizza quasi del tutto la barca a circa 45°–60° dal vento.',
+    scene: { wind: 0 },
+    steps: [
+      { text: 'Si naviga di bolina e si esegue una normale <b>virata</b>…', p: { x: 330, y: 330, hdg: 315 } },
+      { text: '…ma <b>senza mollare la scotta del fiocco</b>.', p: { x: 318, y: 290, hdg: 0, jibSide: 'stay' } },
+      { text: 'Il fiocco resta investito dal vento sulle nuove mure (<b>fiocco a collo</b>) e spinge la prua a poggiare.', p: { x: 330, y: 268, hdg: 50, jibSide: 'back' } },
+      { text: 'Si lasca quasi completamente la <b>randa</b> per toglierle portanza.', p: { x: 334, y: 272, hdg: 52, jibSide: 'back', main: 'eased' } },
+      { text: 'Si gira il <b>timone tutto all\'orza</b> e si blocca. Fiocco a collo e timone si annullano: la barca si ferma, scarroccia e lascia sopravento una scia (<b>gora</b>) che spiana le onde frangenti.', p: { x: 345, y: 300, hdg: 52, jibSide: 'back', main: 'eased' }, gora: true },
+    ],
+  },
+  {
+    id: 'mob-motore', group: 'mob', kind: 'top', title: 'Uomo a mare: recupero a motore', sub: 'Curva di Anderson / Williamson',
+    summary: 'Azioni immediate, poi accostata dal lato della caduta e virata continua di 270° fino a presentarsi con la prua al vento.',
+    scene: { wind: 0, mob: [268, 270] },
+    steps: [
+      { cmd: '"Uomo in mare a dritta!"', text: '<b>Azioni immediate</b>: lancio del salvagente anulare e della boetta fumogena, urlo d\'allarme con il lato di caduta, un <b>osservatore</b> in piedi che indica il naufrago senza mai staccare lo sguardo, tasto <b>MOB</b> sul GPS.', p: { x: 280, y: 255, hdg: 90, eng: 'avanti' }, sails: 'none' },
+      { text: 'Si accosta decisamente <b>dal lato in cui è caduto l\'uomo</b> (qui a dritta): le pale dell\'elica si allontanano subito dal naufrago.', p: { x: 318, y: 282, hdg: 150, eng: 'avanti' }, sails: 'none' },
+      { text: 'Si prosegue con una <b>virata continua</b>…', p: { x: 280, y: 345, hdg: 270, eng: 'avanti' }, sails: 'none' },
+      { text: '…di <b>270°</b>, tornando sulla scia e finendo con la <b>prua al vento</b>, che arresta l\'abbrivio.', p: { x: 236, y: 305, hdg: 0, eng: 'avanti' }, sails: 'none' },
+      { text: 'Accosto finale: l\'uomo deve trovarsi <b>sopravento</b> rispetto alla barca, così lo scafo gli fa da scudo e non gli scarroccia sopra. Motore in <b>folle</b> prima del contatto; arresto con piccoli tocchi di retromarcia.', p: { x: 256, y: 300, hdg: 0, eng: 'folle' }, sails: 'none' },
+    ],
+  },
+  {
+    id: 'mob-vela', group: 'mob', kind: 'top', title: 'Uomo a mare: recupero a vela', sub: 'Manovra a otto',
+    summary: 'Si poggia per prendere spazio, si stramba e si risale verso il naufrago, fermandosi con le vele lascate.',
+    scene: { wind: 0, mob: [352, 208] },
+    steps: [
+      { cmd: '"Uomo in mare a sinistra!"', text: 'Azioni immediate: salvagente e boetta, urlo con il lato di caduta, osservatore, tasto MOB.', p: { x: 340, y: 200, hdg: 270 } },
+      { text: 'Si <b>poggia</b> allontanandosi temporaneamente dall\'uomo per guadagnare lo spazio di manovra.', p: { x: 262, y: 245, hdg: 220 } },
+      { text: 'Si esegue rapidamente una <b>strambata</b> con la poppa al vento, cambiando le mure.', p: { x: 236, y: 305, hdg: 165, main: 'center' } },
+      { text: 'Si prende una rotta di risalita verso l\'uomo, preparando l\'equipaggio a mollare le vele.', p: { x: 290, y: 262, hdg: 50 } },
+      { text: 'In dirittura d\'arrivo si <b>lascano di colpo tutte le vele</b> per annullare la portanza; ci si ferma con la prua al vento e il naufrago <b>sopravento</b>.', p: { x: 338, y: 232, hdg: 12 } },
+    ],
+  },
+  {
+    id: 'mob-vele-issate', group: 'mob', kind: 'top', title: 'Uomo a mare: a motore con le vele issate', sub: 'Variante C',
+    summary: 'Prua al vento, motore in moto, vele neutralizzate e poi la stessa virata continua del recupero a motore.',
+    scene: { wind: 0, mob: [346, 232] },
+    steps: [
+      { cmd: '"Uomo in mare a dritta!"', text: 'Azioni immediate: salvagente e boetta, urlo, osservatore, tasto MOB.', p: { x: 330, y: 222, hdg: 270 } },
+      { text: 'Il timoniere porta subito la barca con la <b>prua al vento</b> e mette in moto il motore.', p: { x: 296, y: 215, hdg: 0, eng: 'folle' } },
+      { text: 'Ordine al randista: <b>randa al centro</b>; ai tailer: <b>chiudere il fiocco</b>. La barca è libera dai vincoli del vento.', p: { x: 296, y: 212, hdg: 0, main: 'center', jib: false, eng: 'avanti' } },
+      { text: 'Si esegue la <b>virata continua</b> del recupero a motore per portarsi sottovento al naufrago…', p: { x: 300, y: 310, hdg: 170, main: 'center', jib: false, eng: 'avanti' } },
+      { text: '…e ci si avvicina a velocità ridotta, fermandosi in <b>folle</b> con l\'uomo <b>sopravento</b>.', p: { x: 336, y: 268, hdg: 0, main: 'center', jib: false, eng: 'folle' } },
+    ],
+  },
+  {
+    id: 'disormeggio', group: 'porto', kind: 'top', title: 'Disormeggio', sub: 'Uscita valutando il vento',
+    summary: 'Barca ormeggiata di poppa tra le trappe, vento da ovest. Si molla in ordine, poi si esce al minimo.',
+    scene: { wind: 270, dock: 'poppa' },
+    steps: [
+      { text: 'Check-list fatta: si <b>accende il motore</b>.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'pSot', 'tSop', 'tSot'] },
+      { text: 'Si <b>assegnano i compiti</b> all\'equipaggio.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'pSot', 'tSop', 'tSot'] },
+      { text: 'Si molla per prima la <b>cima di poppa di sottovento</b>.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'tSop', 'tSot'] },
+      { text: 'Marcia avanti al minimo: si fila la <b>trappa di sottovento</b>, poi la <b>trappa di sopravento</b>, infine si libera la <b>cima di poppa di sopravento</b>.', p: { x: 300, y: 205, hdg: 180, eng: 'avanti' }, lines: [] },
+      { text: 'In uscita dal porto si recuperano e si sistemano ordinatamente i <b>parabordi</b> a poppa.', p: { x: 300, y: 330, hdg: 180, eng: 'avanti' }, lines: [] },
+      { text: '<b>Emergenza o attesa in porto</b> (es. transito di navi o rimorchiatori): al minimo di governo, si cerca uno spazio libero, si mette in folle per smaltire l\'abbrivio e si attende controllando la prua.', p: { x: 330, y: 360, hdg: 200, eng: 'folle' }, lines: [] },
+    ],
+  },
+  {
+    id: 'ormeggio-inglese', group: 'porto', kind: 'top', title: 'Ormeggio all\'inglese', sub: 'Fianco alla banchina',
+    summary: 'Si accosta parallelamente alla banchina sfruttando inerzia e angolo di approccio.',
+    scene: { wind: 330, dock: 'fianco' },
+    steps: [
+      { cmd: '"Pronti all\'ormeggio all\'inglese a dritta!"', text: 'Il comandante sceglie il lato di accosto e ordina la preparazione della barca.', p: { x: 500, y: 330, hdg: 300, eng: 'avanti' } },
+      { text: '<b>Parabordi</b> tutti sul lato scelto, legati alle draglie all\'altezza giusta (tra galleggiamento e banchina).', p: { x: 500, y: 330, hdg: 300, eng: 'avanti' }, fenders: 1 },
+      { text: 'Un uomo a <b>prua</b> con il parabordo volante (<b>"infaticabile"</b>) per attutire un eventuale urto sul mascone.', p: { x: 500, y: 330, hdg: 300, eng: 'avanti' }, fenders: 1, crew: ['bow'] },
+      { text: 'Due uomini (o uno se l\'equipaggio è ridotto) alle <b>cime di prua e di poppa</b>, già passate all\'esterno delle draglie e sotto i pulpiti.', p: { x: 500, y: 330, hdg: 300, eng: 'avanti' }, fenders: 1, crew: ['bow', 'stern'] },
+      { text: '<b>Avvicinamento</b>: verso la banchina con un angolo di <b>30°–45°</b>, a marcia avanti al minimo per mantenere il governo.', p: { x: 372, y: 175, hdg: 300, eng: 'avanti' }, fenders: 1, crew: ['bow', 'stern'] },
+      { text: '<b>Inversione e allineamento</b>: a circa una lunghezza dal punto di arresto si gira il timone per allineare lo scafo e si dà un <b>colpo di retromarcia</b> per fermare l\'abbrivio.', p: { x: 300, y: 92, hdg: 270, eng: 'indietro' }, fenders: 1, crew: ['bow', 'stern'] },
+      { text: '<b>Lancio e bloccaggio delle cime</b> con la barca ferma e parallela, secondo la priorità del vento.', p: { x: 300, y: 92, hdg: 270, eng: 'folle' }, fenders: 1, lines: ['iPrua', 'iPoppa', 'iSpring'] },
+    ],
+  },
+  {
+    id: 'ormeggio-poppa', group: 'porto', kind: 'top', title: 'Ormeggio di poppa', sub: 'In retromarcia tra le trappe',
+    summary: 'Il timoniere guarda sempre indietro nella direzione di marcia, senza perdere d\'occhio la rotazione della prua. Vento da ovest.',
+    scene: { wind: 270, dock: 'poppa' },
+    steps: [
+      { text: 'Si entra nel posto d\'ormeggio in retromarcia, sfruttando l\'<b>abbrivio</b> controllato con il motore in folle.', p: { x: 300, y: 330, hdg: 180, eng: 'indietro' } },
+      { text: 'Dentro il posto, motore in <b>folle</b>: si scivola indietro con l\'abbrivio.', p: { x: 300, y: 215, hdg: 180, eng: 'folle' } },
+      { text: 'Un <b>colpo di marcia avanti</b> ferma la barca a distanza di sicurezza dalla banchina.', p: { x: 300, y: 140, hdg: 180, eng: 'avanti' } },
+      { text: 'Si assicura <b>per prima la cima di poppa di sopravento</b>, così il vento non traversa la barca.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop'] },
+      { text: 'Un leggero colpo di <b>marcia avanti</b> tiene la prua allineata e non la fa scadere.', p: { x: 300, y: 140, hdg: 180, eng: 'avanti' }, lines: ['pSop'] },
+      { text: 'Si assicura la <b>trappa di sopravento</b>, poi la <b>trappa di sottovento</b>.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'tSop', 'tSot'] },
+      { text: 'Per ultima si cazza e si assicura la <b>cima di poppa di sottovento</b>.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'pSot', 'tSop', 'tSot'] },
+    ],
+  },
+  {
+    id: 'disormeggio-vento-banchina', group: 'porto', kind: 'top', title: 'Disormeggio con vento in banchina', sub: 'Il vento schiaccia la barca',
+    summary: 'Con il vento che spinge contro la banchina si fa perno sulla cima di poppa per allontanare la poppa.',
+    scene: { wind: 0, dock: 'fianco' },
+    steps: [
+      { text: 'Si <b>accende il motore</b> e si assegnano i compiti.', p: { x: 300, y: 92, hdg: 270, eng: 'folle' }, fenders: 1, lines: ['iPrua', 'iPoppa', 'iSpringP'] },
+      { text: 'Si mette <b>in forza la cima di poppa</b> con una <b>marcia avanti</b> innestata e il <b>timone girato verso la banchina</b>: la poppa si allontana dalla banchina (<b>effetto perno</b>).', p: { x: 292, y: 96, hdg: 292, eng: 'avanti' }, fenders: 1, lines: ['iPrua', 'iSpringP'] },
+      { text: 'Si liberano le <b>cime di prua</b>, controllando che vadano a fondo e non finiscano nell\'elica, e si esce.', p: { x: 382, y: 135, hdg: 296, eng: 'indietro' }, fenders: 1, lines: [] },
+    ],
+  },
+  {
+    id: 'disormeggio-vento-traverso', group: 'porto', kind: 'top', title: 'Disormeggio con vento al traverso', sub: 'Ormeggio di poppa, vento da ovest',
+    summary: 'Si molla prima sottovento e si lascia che la barca risalga il vento prima di uscire.',
+    scene: { wind: 270, dock: 'poppa' },
+    steps: [
+      { text: 'Ci si porta bene <b>sopravento</b>, così da calcolare lo scadimento verso un punto sicuro.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'pSot', 'tSop', 'tSot'] },
+      { text: 'Si libera prima la <b>trappa di prua sottovento</b>, poi la <b>cima di poppa sottovento</b>.', p: { x: 300, y: 140, hdg: 180, eng: 'folle' }, lines: ['pSop', 'tSop'] },
+      { text: 'Una lieve <b>marcia avanti</b> per prendere distanza dalla barca ormeggiata sottovento.', p: { x: 297, y: 160, hdg: 182, eng: 'avanti' }, lines: ['pSop', 'tSop'] },
+      { text: 'Si lascia andare la <b>trappa di prua sopravento</b> e si aspetta che la barca <b>risalga spontaneamente il vento</b>.', p: { x: 293, y: 168, hdg: 172, eng: 'folle' }, lines: ['pSop'] },
+      { text: 'Quando l\'allineamento è pronto si libera la <b>cima di poppa</b> e si esce.', p: { x: 296, y: 320, hdg: 178, eng: 'avanti' }, lines: [] },
+    ],
+  },
+];
+
+export const GROUPS = [
+  { id: 'vela', name: 'Manovre a vela' },
+  { id: 'mob', name: 'Uomo a mare' },
+  { id: 'porto', name: 'In porto' },
+];
