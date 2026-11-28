@@ -222,7 +222,7 @@ input[type="search"], input[type="text"], select {
 .plabel::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 1px; height: 5px; background: rgba(10, 20, 28, .7); }
 .plabel.is-sel { background: var(--accent); color: var(--accent-ink); z-index: 2; }
 .hover-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 12px; padding: 3px 7px; border-radius: 4px; white-space: nowrap; z-index: 5; }
-.stage-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; pointer-events: none; z-index: 3; }
+.stage-top { position: absolute; top: 10px; left: max(10px, env(safe-area-inset-left, 0px)); right: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; pointer-events: none; z-index: 3; }
 .stage-top > * { pointer-events: auto; }
 .views { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(6px); }
 .views button { padding: 6px 9px; font-size: 12px; }
@@ -250,7 +250,7 @@ input[type="search"], input[type="text"], select {
   border-bottom: 3px solid transparent;
 }
 .modes button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.dock-body { overflow-y: auto; padding: 16px; display: grid; gap: 16px; align-content: start; min-height: 0; }
+.dock-body { overflow-y: auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px 16px; display: grid; gap: 16px; align-content: start; min-height: 0; }
 .part-card { display: grid; gap: 10px; }
 .part-card h2 { font-size: 34px; }
 .part-card .alias { color: var(--muted); font-size: 14px; margin-top: -6px; }
