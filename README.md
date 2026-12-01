@@ -13,6 +13,7 @@ App web per preparare l'**esame pratico della patente nautica a vela**, costruit
 - **Teoria** – gli 8 capitoli degli appunti con schemi interattivi: rosa dei venti, triangolo del vento apparente, Buys Ballot, brezze, scale Beaufort e Douglas, ortodromia e lossodromia, barbule, gerarchia delle precedenze, Regola 12 con scenari casuali, settori dei fanali, unità speciali (luci e segnali diurni), segnali sonori da ascoltare, chiamate VHF (Mayday, Pan Pan, Sécurité), estintori, bandiere, dotazioni obbligatorie per distanza dalla costa, cime d'ormeggio, nodi e domande tipiche.
 - **Manovre** – 14 sequenze passo passo: terzaroli, issare e ammainare (sulla barca 3D); virata, strambata, cappa, tre recuperi dell'uomo a mare, disormeggi e ormeggi (schemi animati visti dall'alto). Ogni manovra ha l'esercizio "rimetti in ordine".
 - **Ormeggi (simulatore)** – ormeggio all'inglese, di poppa e di prua. Scegli da dove arriva il vento (quadrante trascinabile, preset o casuale) e l'intensità: il simulatore calcola la manovra corretta e la anima vista dall'alto, dalla preparazione alla posizione di attesa con la prua al vento, all'ingresso mirando sopravento, al colpo di motore per fermarsi e all'ordine delle cime. Il vento si può cambiare anche a metà manovra: la barca si riposiziona per la nuova situazione. Mostra anche dove si finirebbe senza correggere lo scarroccio e l'effetto evolutivo dell'elica.
+- **Nomenclatura** – cinque tavole disegnate (scafo e zone, albero e manovre fisse, manovre correnti, anatomia delle vele, coperta e fanali) con 86 voci: il disegno sta accanto all'elenco dei nomi, scegli un nome e tocchi il punto giusto (o il contrario). Modalità studio con tutti i nomi e la spiegazione. Lo stesso esercizio c'è sulla barca 3D ("Etichetta tutta la barca"), dove le etichette restano sulla barca man mano che le trovi.
 - **Allenati** – 169 domande a scelta multipla, quiz su suoni, luci, bandiere e precedenze generati a caso, flashcard per l'orale e ripasso degli errori. I progressi restano salvati nel browser (localStorage).
 
 ## Avvio in locale
@@ -40,7 +41,8 @@ js/sailing.js         andature, mure, vento apparente e regolazioni indicative
 js/sim/ormeggi.js     pianificatore delle manovre di ormeggio in funzione del vento
 js/data/              parti della barca, teoria, domande, manovre, segnali e tabelle
 js/widgets/           schemi interattivi della teoria e sintesi audio dei segnali sonori
-js/views/             pagine Barca 3D, Teoria, Manovre, Ormeggi, Allenati
+js/views/             pagine Barca 3D, Teoria, Manovre, Ormeggi, Allenati, Nomenclatura
+js/data/tavole.js     disegni delle tavole di nomenclatura con i punti da riconoscere
 vendor/               three.js r170 e OrbitControls (licenza MIT)
 ```
 

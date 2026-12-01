@@ -58,7 +58,8 @@ export function renderBarca(root, arg) {
   try {
     const w = sessionStorage.getItem('vela-open-wind');
     if (w !== null) { S.mode = 'wind'; S.twa = +w; sessionStorage.removeItem('vela-open-wind'); }
-    if (sessionStorage.getItem('vela-open-quiz')) { S.mode = 'quiz'; sessionStorage.removeItem('vela-open-quiz'); }
+    const oq = sessionStorage.getItem('vela-open-quiz');
+    if (oq) { S.mode = 'quiz'; S.autoList = oq === 'list'; sessionStorage.removeItem('vela-open-quiz'); }
   } catch { /* storage non disponibile */ }
 
   let viewer;
@@ -519,14 +520,19 @@ export function renderBarca(root, arg) {
     const best = store.quizzes().filter((q) => q.kind === 'parti').reduce((m, q) => Math.max(m, q.score), 0);
     dock.innerHTML = `
       <div class="readout"><span class="eyebrow">Quiz</span><div class="big">Trova la parte</div></div>
-      <p>Ti diciamo il nome di una parte: cliccala sulla barca. Dieci domande; le etichette sono nascoste. Ruota la vista quando serve: alcune parti sono sotto la linea di galleggiamento o in testa d'albero.</p>
-      <div class="chips"><button type="button" class="btn primary" id="qStart">Inizia</button></div>
+      <p><b>Una alla volta</b>: ti diciamo il nome di una parte e la clicchi sulla barca, dieci domande.</p>
+      <p><b>Etichetta tutta la barca</b>: hai accanto l'elenco di tutte le parti; scegli un nome e clicca la parte giusta. Le etichette restano sulla barca man mano che le trovi.</p>
+      <p class="muted" style="font-size:14px">Ruota la vista quando serve: alcune parti sono sotto la linea di galleggiamento o in testa d'albero.</p>
+      <div class="chips"><button type="button" class="btn primary" id="qStart">Una alla volta</button><button type="button" class="btn" id="qList">Etichetta tutta la barca</button></div>
       <div id="qState"></div>
-      ${best ? `<p class="muted mono">Miglior risultato: ${best}/10</p>` : ''}`;
+      ${best ? `<p class="muted mono">Miglior risultato (una alla volta): ${best}/10</p>` : ''}
+      <p><a href="#quiz-nomenclatura">Nomenclatura a tavole, sui disegni →</a></p>`;
     $('#qStart', dock).addEventListener('click', startQuiz);
+    $('#qList', dock).addEventListener('click', startList);
+    if (S.autoList) { S.autoList = false; startList(); }
   }
 
-  function startQuiz() {
+  function prepareQuiz() {
     S.rig = { ...RIG_DEFAULT };
     S.layers = { scafo: true, interni: true, appendici: true, coperta: true, armo: true, correnti: true, vele: true, fanali: true, markers: false };
     viewer.setLayers(S.layers);
@@ -541,6 +547,85 @@ export function renderBarca(root, arg) {
     applyRig();
     viewer.select([], { focus: false });
     viewer.view('libera');
+  }
+
+  // ——— Etichetta tutta la barca: elenco dei nomi accanto alla barca ———
+  function startList() {
+    prepareQuiz();
+    const pool = QUIZ_PARTS.filter((id) => viewer.boat.hasPart(id));
+    quiz = { mode: 'list', pool, found: new Map(), sel: null, wrong: {} };
+    viewer.quizReveal = [];
+    qprompt.hidden = false;
+    qprompt.className = 'quiz-prompt';
+    qprompt.innerHTML = '<span class="eyebrow">Etichetta la barca</span><strong>Scegli un nome dall\'elenco</strong>';
+    renderList();
+  }
+
+  function renderList(msg = '', cls = '') {
+    if (!quiz || quiz.mode !== 'list') return;
+    const n = quiz.pool.length, f = quiz.found.size;
+    const first = [...quiz.found.values()].filter(Boolean).length;
+    const groups = CATEGORIES.map((c) => [c, quiz.pool.filter((id) => PARTS[id].cat === c.id)]).filter(([, ids]) => ids.length);
+    dock.innerHTML = `
+      <div class="readout"><span class="eyebrow">Etichetta la barca 3D</span><div class="big">${f} / ${n}</div></div>
+      <div class="bar"><i style="width:${Math.round((f / n) * 100)}%"></i></div>
+      <p class="muted mono" style="font-size:13px">${first} al primo colpo</p>
+      <div class="tav-feedback ${cls}" id="qListFb" aria-live="polite">${msg || 'Scegli un nome, poi clicca la parte sulla barca.'}</div>
+      ${groups.map(([c, ids]) => `<div class="index-cat"><h4>${c.name}</h4><ul class="tav-names">${ids.map((id) => {
+        const done = quiz.found.has(id);
+        return `<li><button type="button" class="tav-name ${done ? (quiz.found.get(id) ? 'done' : 'done retry') : ''}" data-q="${id}" aria-pressed="${quiz.sel === id}" ${done ? 'disabled' : ''}>${done ? '✓ ' : ''}${esc(PARTS[id].name)}${quiz.wrong[id] && !done ? ` <span class="mono ko">×${quiz.wrong[id]}</span>` : ''}</button></li>`;
+      }).join('')}</ul></div>`).join('')}
+      <div class="chips"><button type="button" class="btn small" id="qListRestart">Ricomincia</button><button type="button" class="btn small ghost" id="qListStop">Termina</button></div>`;
+    for (const b of $$('[data-q]', dock)) b.addEventListener('click', () => {
+      quiz.sel = quiz.sel === b.dataset.q ? null : b.dataset.q;
+      qprompt.className = 'quiz-prompt';
+      qprompt.innerHTML = quiz.sel ? `<span class="eyebrow">Clicca sulla barca</span><strong>${esc(PARTS[quiz.sel].name)}</strong>` : '<span class="eyebrow">Etichetta la barca</span><strong>Scegli un nome dall\'elenco</strong>';
+      renderList(quiz.sel && quiz.wrong[quiz.sel] >= 2 ? `Dov'è <b>${esc(PARTS[quiz.sel].name)}</b>? <button type="button" class="btn small" id="qShow">Mostrami dov'è</button>` : '');
+    });
+    $('#qShow', dock)?.addEventListener('click', () => {
+      if (!quiz.sel) return;
+      quiz.wrong[quiz.sel] = Math.max(2, quiz.wrong[quiz.sel] ?? 0);
+      viewer.select([quiz.sel], { focus: false, fly: true });
+      setTimeout(() => { if (quiz?.mode === 'list') viewer.select([], { focus: false }); }, 2600);
+    });
+    $('#qListRestart', dock).addEventListener('click', startList);
+    $('#qListStop', dock).addEventListener('click', () => { stopQuiz(); renderQuiz(); });
+  }
+
+  function listAnswer(hit) {
+    if (!hit) return;
+    const hitName = PARTS[hit.partId]?.name ?? hit.partId;
+    if (!quiz.sel) {
+      renderList(`Hai cliccato <b>${esc(hitName)}</b>. Per l'esercizio scegli prima un nome dall'elenco.`);
+      return;
+    }
+    const target = quiz.sel;
+    const ok = hit.partId === target || (hit.regions || []).includes(target);
+    if (ok) {
+      const first = !quiz.wrong[target];
+      quiz.found.set(target, first);
+      store.answer('parte:' + target, first);
+      viewer.quizReveal = [...quiz.found.keys()];
+      viewer.select([], { focus: false });
+      quiz.sel = null;
+      qprompt.className = 'quiz-prompt ok';
+      qprompt.innerHTML = `<span class="eyebrow">Esatto</span><strong>${esc(PARTS[target].name)}</strong>`;
+      if (quiz.found.size === quiz.pool.length) {
+        const nFirst = [...quiz.found.values()].filter(Boolean).length;
+        store.logQuiz('parti-lista', nFirst, quiz.pool.length);
+        const missed = [...quiz.found.entries()].filter(([, v]) => !v).map(([id]) => PARTS[id].name);
+        renderList(`<b>Barca completata: ${nFirst} su ${quiz.pool.length} al primo colpo.</b> ${missed.length ? 'Da ripassare: ' + missed.map(esc).join(', ') + '.' : 'Perfetto.'}`, 'ok');
+      } else renderList(`✓ <b>${esc(PARTS[target].name)}</b> — ${PARTS[target].desc}`, 'ok');
+    } else {
+      quiz.wrong[target] = (quiz.wrong[target] ?? 0) + 1;
+      qprompt.className = 'quiz-prompt ko';
+      qprompt.innerHTML = `<span class="eyebrow">No: hai cliccato ${esc(hitName)}</span><strong>${esc(PARTS[target].name)}</strong>`;
+      renderList(`Quella è <b>${esc(hitName)}</b>, non ${esc(PARTS[target].name)}. Riprova.${quiz.wrong[target] >= 2 ? ' <button type="button" class="btn small" id="qShow">Mostrami dov\'è</button>' : ''}`, 'ko');
+    }
+  }
+
+  function startQuiz() {
+    prepareQuiz();
     const pool = QUIZ_PARTS.filter((id) => viewer.boat.hasPart(id));
     quiz = { list: shuffle(pool).slice(0, 10), i: 0, score: 0, locked: false };
     nextQuestion();
@@ -574,6 +659,7 @@ export function renderBarca(root, arg) {
     $('#qStop', dock).addEventListener('click', () => { stopQuiz(); renderQuiz(); });
   }
   function quizAnswer(hit) {
+    if (quiz?.mode === 'list') return listAnswer(hit);
     if (!quiz || quiz.locked || !hit) return;
     const target = quiz.list[quiz.i];
     let got = hit.partId;

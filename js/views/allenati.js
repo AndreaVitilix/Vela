@@ -8,6 +8,7 @@ import { genRule12, drawRule12, lightsSeen, seenStack } from '../widgets/colreg.
 import { lightStack, dayShapes, flagSvg } from '../widgets/draw.js';
 import { playPattern, stopAll, patternHtml } from '../widgets/audio.js';
 import { $, $$, esc, shuffle, sample } from '../util.js';
+import { renderNomenclatura } from './nomenclatura.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -125,6 +126,7 @@ export function renderAllenati(root, arg) {
       </div>
       <section class="man-group"><h2>Per iniziare</h2><div class="train-grid">
         ${card('quiz-misto', 'Quiz misto', '20 domande da tutto il programma, con segnali, bandiere e precedenze.', '20 domande')}
+        ${card('quiz-nomenclatura', 'Nomenclatura a tavole', 'Il disegno della barca accanto ai nomi: per ogni nome tocca il punto giusto. Scafo, armo, manovre, vele, coperta e fanali.', '5 tavole · 86 voci')}
         ${card('quiz-orale', 'Flashcard dell\'orale', 'Le domande tipiche degli appunti: rispondi ad alta voce, poi gira la carta.', `${ORALE.length} carte`)}
         <a class="train-card" href="#barca" id="toPartsQuiz"><span class="eyebrow">Barca 3D</span><h3>Trova la parte</h3><p>Ti diamo un nome, tu clicchi la parte giusta sulla barca 3D.</p><span class="meta">10 domande</span></a>
         ${wrong ? card('quiz-errori', 'Ripassa gli errori', 'Solo le domande in cui l\'ultima risposta era sbagliata.', `${wrong} da ripassare`) : ''}
@@ -265,6 +267,7 @@ export function renderAllenati(root, arg) {
     destroyFn?.();
     destroyFn = null;
     window.scrollTo(0, 0);
+    if (a === 'nomenclatura' || a?.startsWith('tavola-')) { const api = renderNomenclatura(root, a === 'nomenclatura' ? null : a.slice(7)); destroyFn = api.destroy; return; }
     if (a === 'orale') return orale();
     if (a && KINDS[a]) return runQuiz(a);
     hub();
