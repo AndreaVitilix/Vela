@@ -68,7 +68,7 @@ export function renderOrmeggi(root, arg) {
         <ol class="steps" id="sSteps"></ol>
         <div style="display:grid;gap:8px">
           <label class="check"><input type="checkbox" id="sRoute" ${S.showRoute ? 'checked' : ''}> Mostra la rotta</label>
-          <label class="check"><input type="checkbox" id="sGhost" ${S.showGhost ? 'checked' : ''}> Mostra dove finiresti senza correggere lo scarroccio</label>
+          <label class="check"><input type="checkbox" id="sGhost" ${S.showGhost ? 'checked' : ''}> Mostra l'errore tipico (in rosso)</label>
         </div>
         <p class="muted" style="font-size:13px">Sloop di 10,4 m con elica destrorsa. Spazi, velocità e scarroccio sono indicativi: servono a capire dove mettere la barca e perché.</p>
       </div>
@@ -446,7 +446,7 @@ export function renderOrmeggi(root, arg) {
       c.font = '600 12px system-ui, sans-serif';
       c.textAlign = 'center';
       const off = dirVec(g.to.h);
-      c.fillText('senza correggere lo scarroccio', v.X(g.to.x - off.x * 7.5), v.Y(g.to.y - off.y * 7.5) + 4);
+      c.fillText(g.label, v.X(g.to.x - off.x * 7.5), v.Y(g.to.y - off.y * 7.5) + 4);
       c.textAlign = 'left';
     }
     // sopravento / sottovento

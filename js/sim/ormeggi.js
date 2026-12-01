@@ -136,8 +136,12 @@ function planPoppa(w) {
   const sop = sideOfWorld(ws), sot = sideOfWorld(-ws);
   const sopName = sop === 'P' ? 'sinistra' : 'dritta', sotName = sot === 'P' ? 'sinistra' : 'dritta';
   const north = { x: 0, y: -1 };
-  const hIn = crab(north, 0.75, false, w, 22);
-  const hDeep = n360(180 + clamp(n180(hIn - 180) * 0.25, -4, 4));
+  // In retromarcia la prua scade sottovento da sola (più superficie al vento, meno presa sull'acqua):
+  // con vento al traverso o dal mare si entra con la prua tenuta un po' sopravento e si lascia che il vento la allinei.
+  const holdUp = (sec === 'traverso' || sec === 'mare') && crossK > 0.12;
+  const hold = holdUp ? Math.round(clamp(5 + 14 * crossK, 6, 20)) : 0;
+  const hIn = holdUp ? n360(180 - ws * hold) : crab(north, 0.75, false, w, 22);
+  const hDeep = holdUp ? n360(180 - ws * Math.min(3, hold * 0.2)) : n360(180 + clamp(n180(hIn - 180) * 0.25, -4, 4));
 
   const P = {};
   let sx = 1;
@@ -146,7 +150,6 @@ function planPoppa(w) {
     const hW = sec === 'calma' ? 90 : clamp(n360(w.theta), sx > 0 ? 55 : 225, sx > 0 ? 135 : 305);
     P.attesa = { x: sx * 7.5 + aim, y: 19.5, h: hW };
     P.partenza = { x: P.attesa.x - sx * 17, y: 20.5, h: sx > 0 ? 90 : 270 };
-    P.rotazione = { x: aim + sx * 3.4, y: 18.2, h: n360(hW + n180(180 - hW) / 2) };
   } else if (sec === 'mare') {
     const hW = clamp(n360(w.theta), 140, 220);
     P.attesa = { x: aim, y: 24, h: hW };
@@ -155,8 +158,16 @@ function planPoppa(w) {
     P.attesa = { x: aim, y: 22.5, h: 180 };
     P.partenza = { x: -16, y: 18, h: 90 };
   }
-  P.ingresso = { x: aim * 0.6, y: 18.6, h: hIn };
-  P.dentro = { x: aim * 0.1, y: 10.2, h: hDeep };
+  P.ingresso = holdUp
+    ? { x: ws * (4.9 * Math.sin(hold * DEG) + 0.5 + 0.5 * crossK), y: 18.6, h: hIn } // poppa sul lato di sopravento del posto
+    : { x: aim * 0.6, y: 18.6, h: hIn };
+  P.dentro = { x: holdUp ? ws * 0.3 : aim * 0.1, y: 10.2, h: hDeep };
+  if (sec === 'traverso' || sec === 'calma') {
+    // a metà rotazione la barca è arretrata lungo il proprio asse rispetto all'ingresso
+    const hMid = n360(P.attesa.h + n180(180 - P.attesa.h) / 2);
+    const back = dirVec(hMid);
+    P.rotazione = { x: P.ingresso.x + back.x * 3.2, y: P.ingresso.y + back.y * 3.2, h: hMid };
+  }
 
   // effetto evolutivo (elica destrorsa: in retromarcia la poppa va a sinistra della barca)
   let evol;
@@ -188,17 +199,19 @@ function planPoppa(w) {
   if (P.rotazione) {
     phases.push({
       key: 'rotazione', title: 'La poppa ruota verso il posto', pose: P.rotazione, motion: 'astern', eng: 'indietro', speed: 0.8, fenders: 'both', crew: ['bow', 'stern'],
-      text: `Retromarcia e timone verso il posto: la <b>poppa si porta trasversalmente</b> verso la banchina mentre la prua scade sottovento. ${evol}`,
+      text: `Retromarcia e timone verso il posto: la <b>poppa si porta trasversalmente</b> verso la banchina mentre la prua scade sottovento.${holdUp ? ` Non lasciarla scadere oltre l'asse del posto: fermala quando è ancora girata di circa <b>${hold}° verso il vento</b>.` : ''} ${evol}`,
     });
   }
   const retroText = {
-    traverso: `Si entra in retromarcia mirando <b>${fmt(Math.abs(aim))} m sopravento</b> al centro del posto: il vento fa scarrocciare la barca verso ${ws > 0 ? 'ovest' : 'est'}. La poppa resta un po' girata verso il vento. Il timoniere guarda indietro, nella direzione di marcia.`,
+    traverso: holdUp
+      ? `Si entra in retromarcia con la <b>prua tenuta circa ${hold}° sopravento</b> rispetto all'asse del posto e la poppa che entra dal lato di sopravento. In retromarcia la prua tende a scadere da sola: si anticipa e si lascia che sia il vento ad allinearla mentre la poppa entra tra le barche. Il timoniere guarda indietro, nella direzione di marcia. Se la prua scade troppo presto, un breve colpo di <b>marcia avanti con il timone verso sopravento</b> la riporta su, poi di nuovo retromarcia.`
+      : 'Si entra in retromarcia, dritti e lenti: il vento lungo la banchina è debole. Il timoniere guarda indietro, nella direzione di marcia.',
     calma: 'Si entra in retromarcia, dritti e lenti. Il timoniere guarda indietro, nella direzione di marcia.',
-    mare: `Retromarcia dritta e lenta${Math.abs(aim) > 0.3 ? `, mirando ${fmt(Math.abs(aim))} m sopravento` : ''}: il vento ti spinge verso la banchina, quindi abbrivio minimo e marcia avanti pronta. ${evol}`,
+    mare: `Retromarcia lenta${holdUp ? `, con la <b>prua tenuta circa ${hold}° sopravento</b>: scadrà da sola e si allineerà entrando` : ', dritti nel posto'}. Il vento ti spinge verso la banchina, quindi abbrivio minimo e marcia avanti pronta. ${evol}`,
     terra: `Retromarcia decisa: si risale il vento con la poppa e la barca rallenta da sola appena metti in folle.${Math.abs(aim) > 0.3 ? ` Mira ${fmt(Math.abs(aim))} m sopravento.` : ''} ${evol}`,
   }[sec];
   phases.push({ key: 'retro', title: 'Retromarcia nel posto', pose: P.ingresso, motion: 'astern', eng: 'indietro', speed: 0.8, fenders: 'both', crew: ['bow', 'stern'], text: retroText });
-  phases.push({ key: 'entrata', title: 'Dentro il posto, in folle', pose: P.dentro, motion: 'astern', lin: true, eng: 'folle', speed: 0.6, fenders: 'both', crew: ['bow', 'stern'], text: 'Tra le barche vicine si mette in <b>folle</b> e si scivola indietro con l\'abbrivio, controllando la rotazione della prua.' });
+  phases.push({ key: 'entrata', title: 'Dentro il posto, in folle', pose: P.dentro, motion: 'astern', lin: true, eng: 'folle', speed: 0.6, fenders: 'both', crew: ['bow', 'stern'], text: holdUp ? 'Tra le barche vicine si mette in <b>folle</b> e si scivola indietro con l\'abbrivio: la prua <b>finisce di scadere</b> e la barca si allinea al posto. Tieni d\'occhio la prua: deve arrivare in asse, non superarlo.' : 'Tra le barche vicine si mette in <b>folle</b> e si scivola indietro con l\'abbrivio, controllando la rotazione della prua.' });
   phases.push({ key: 'stop', title: 'Colpo di marcia avanti', pose: F, motion: 'astern', eng: 'avanti', speed: 0.45, fenders: 'both', crew: ['bow', 'stern'], text: 'Un colpo di <b>marcia avanti</b> ferma la barca a circa 1 m dalla banchina.' });
 
   let order;
@@ -225,11 +238,16 @@ function planPoppa(w) {
   const summary = [
     ['Vento', windLine(w)],
     ['Posizione di attesa', sec === 'terra' ? 'davanti al posto, allineati, con la poppa al vento' : sec === 'calma' ? 'parallela alla banchina, poppa appena oltre il posto' : 'prua al vento, poppa appena sopravento al posto'],
-    ['Ingresso', Math.abs(aim) > 0.3 ? `mira ${fmt(Math.abs(aim))} m sopravento (verso ${ws > 0 ? 'est' : 'ovest'})` : 'al centro del posto'],
+    ['Ingresso', holdUp ? `prua circa ${hold}° sopravento rispetto al posto e poppa dal lato di sopravento: il vento fa scadere la prua e la allinea` : Math.abs(aim) > 0.3 ? `mira ${fmt(Math.abs(aim))} m sopravento (verso ${ws > 0 ? 'est' : 'ovest'})` : 'al centro del posto'],
     ['Prima cima', LINE_NAMES[order[0][0]] + (sec === 'traverso' ? ' (sopravento)' : '')],
     ['Effetto evolutivo', evol],
   ];
-  const ghost = sec === 'calma' || w.kn < 4 || Math.abs(w.fx) < 0.25 ? null : ghostFrom(P.rotazione ?? P.attesa, P.dentro, 0.75, w, false);
+  // errore tipico: entrare già allineati, la prua scade e la barca si mette di traverso sulla barca sottovento
+  const ghost = !holdUp || w.kn < 4 ? null : {
+    from: { x: (P.rotazione ?? P.attesa).x, y: (P.rotazione ?? P.attesa).y },
+    to: { x: -ws * (1.2 + 1.4 * crossK), y: 14.6, h: n360(180 + ws * clamp(22 + 22 * crossK, 25, 45)) },
+    label: 'entrando già allineato la prua scade',
+  };
   return { type: 'poppa', w, sec, final: F, phases, summary, ghost, scene: slotScene('poppa'), aim, ws };
 }
 
@@ -423,8 +441,9 @@ export function interp(a, b, t, motion, lin = false) {
   const d = Math.hypot(b.x - a.x, b.y - a.y);
   if (lin) {
     // traiettoria dritta: la prora si raddrizza subito (dentro il posto si entra dritti)
+    // la barca si allinea (prora e posizione laterale) prima di infilarsi tra le altre barche
     const eh = Math.min(1, e * 3);
-    return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, h: n360(a.h + dh * eh) };
+    return { x: a.x + (b.x - a.x) * eh, y: a.y + (b.y - a.y) * e, h: n360(a.h + dh * eh) };
   }
   if ((motion === 'ahead' || motion === 'astern') && d > 0.4) {
     const sgn = motion === 'astern' ? -1 : 1;
