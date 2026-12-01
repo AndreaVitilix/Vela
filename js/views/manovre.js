@@ -125,6 +125,7 @@ export function renderManovre(root, arg) {
     root.innerHTML = `<div class="page">
       <header class="page-head"><span class="eyebrow">Manovre</span><h1>Passo dopo passo</h1>
       <p>Le sequenze d'esame con i comandi a voce. Le manovre a vela si vedono sulla barca 3D, quelle in porto e di emergenza su uno schema animato visto dall'alto. Alla fine prova a rimettere i passaggi in ordine.</p></header>
+      <a class="man-card" href="#ormeggi" style="margin-bottom:28px;border-color:var(--accent)"><span class="eyebrow">Nuovo · simulatore</span><h3>Ormeggi con il vento che cambia</h3><p>All'inglese, di poppa e di prua: scegli da dove arriva il vento e guarda come mettere la barca, dall'attesa con la prua al vento all'ultima cima.</p></a>
       ${GROUPS.map((g) => `<section class="man-group"><h2>${g.name}</h2><div class="man-list">${MANOVRE.filter((m) => m.group === g.id).map((m) => {
         const r = store.manovra(m.id);
         return `<a class="man-card" href="#manovra-${m.id}"><span class="eyebrow">${m.kind === '3d' ? 'Barca 3D' : 'Schema dall\'alto'} · ${m.steps.length} passaggi</span><h3>${esc(m.title)}</h3><p>${esc(m.summary)}</p>${r?.best ? '<span class="meta ok">✓ ordine completato</span>' : ''}</a>`;
@@ -141,7 +142,7 @@ export function renderManovre(root, arg) {
     const g = GROUPS.find((x) => x.id === m.group);
     root.innerHTML = `<div class="page">
       <p style="margin-bottom:12px"><a href="#manovre">← Tutte le manovre</a></p>
-      <header class="page-head"><span class="eyebrow">${esc(g.name)} · ${esc(m.sub)}</span><h1>${esc(m.title)}</h1><p>${esc(m.summary)}</p></header>
+      <header class="page-head"><span class="eyebrow">${esc(g.name)} · ${esc(m.sub)}</span><h1>${esc(m.title)}</h1><p>${esc(m.summary)}</p>${m.id === 'ormeggio-inglese' || m.id === 'ormeggio-poppa' ? `<p><a class="btn small" href="#ormeggio-${m.id === 'ormeggio-inglese' ? 'inglese' : 'poppa'}">Prova con altri venti nel simulatore →</a></p>` : ''}</header>
       <div class="man">
         <div style="display:grid;gap:12px;min-width:0">
           <div class="step-nav">

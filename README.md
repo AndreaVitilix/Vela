@@ -12,6 +12,7 @@ App web per preparare l'**esame pratico della patente nautica a vela**, costruit
   - **Quiz "Trova la parte"**: ti viene detto un nome, clicchi la parte sulla barca.
 - **Teoria** – gli 8 capitoli degli appunti con schemi interattivi: rosa dei venti, triangolo del vento apparente, Buys Ballot, brezze, scale Beaufort e Douglas, ortodromia e lossodromia, barbule, gerarchia delle precedenze, Regola 12 con scenari casuali, settori dei fanali, unità speciali (luci e segnali diurni), segnali sonori da ascoltare, chiamate VHF (Mayday, Pan Pan, Sécurité), estintori, bandiere, dotazioni obbligatorie per distanza dalla costa, cime d'ormeggio, nodi e domande tipiche.
 - **Manovre** – 14 sequenze passo passo: terzaroli, issare e ammainare (sulla barca 3D); virata, strambata, cappa, tre recuperi dell'uomo a mare, disormeggi e ormeggi (schemi animati visti dall'alto). Ogni manovra ha l'esercizio "rimetti in ordine".
+- **Ormeggi (simulatore)** – ormeggio all'inglese, di poppa e di prua. Scegli da dove arriva il vento (quadrante trascinabile, preset o casuale) e l'intensità: il simulatore calcola la manovra corretta e la anima vista dall'alto, dalla preparazione alla posizione di attesa con la prua al vento, all'ingresso mirando sopravento, al colpo di motore per fermarsi e all'ordine delle cime. Il vento si può cambiare anche a metà manovra: la barca si riposiziona per la nuova situazione. Mostra anche dove si finirebbe senza correggere lo scarroccio e l'effetto evolutivo dell'elica.
 - **Allenati** – 169 domande a scelta multipla, quiz su suoni, luci, bandiere e precedenze generati a caso, flashcard per l'orale e ripasso degli errori. I progressi restano salvati nel browser (localStorage).
 
 ## Avvio in locale
@@ -30,15 +31,16 @@ Nelle impostazioni del repository: **Settings → Pages → Build and deployment
 ## Struttura
 
 ```
-index.html            pagina unica con router su hash (#barca, #teoria-…, #manovra-…, #quiz-…)
+index.html            pagina unica con router su hash (#barca, #teoria-…, #manovra-…, #ormeggio-…, #quiz-…)
 css/style.css         stile e temi chiaro/scuro
 js/main.js            router e tema
 js/three/boat.js      modello 3D procedurale della barca (scafo, appendici, armo, vele)
 js/three/viewer.js    scena, camera, selezione, etichette, sezioni, modalità vento e notte
 js/sailing.js         andature, mure, vento apparente e regolazioni indicative
+js/sim/ormeggi.js     pianificatore delle manovre di ormeggio in funzione del vento
 js/data/              parti della barca, teoria, domande, manovre, segnali e tabelle
 js/widgets/           schemi interattivi della teoria e sintesi audio dei segnali sonori
-js/views/             pagine Barca 3D, Teoria, Manovre, Allenati
+js/views/             pagine Barca 3D, Teoria, Manovre, Ormeggi, Allenati
 vendor/               three.js r170 e OrbitControls (licenza MIT)
 ```
 

@@ -422,7 +422,8 @@ export const CHAPTERS = [
           <li><a href="#manovra-ormeggio-poppa">Ormeggio di poppa tra le trappe</a></li>
           <li><a href="#manovra-disormeggio-vento-banchina">Disormeggio con vento in banchina</a></li>
           <li><a href="#manovra-disormeggio-vento-traverso">Disormeggio con vento al traverso</a></li>
-        </ul>`,
+        </ul>
+        <p>Nel <a href="#ormeggi">simulatore di ormeggio</a> puoi cambiare il vento e vedere come cambiano posizione di attesa, avvicinamento e ordine delle cime.</p>`,
       },
       {
         id: 'conduzione-vele', title: 'Gestione delle vele e del timone',

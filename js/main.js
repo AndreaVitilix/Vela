@@ -2,6 +2,7 @@ import { renderBarca } from './views/barca.js';
 import { renderTeoria } from './views/teoria.js';
 import { renderManovre } from './views/manovre.js';
 import { renderAllenati } from './views/allenati.js';
+import { renderOrmeggi } from './views/ormeggi.js';
 import { $$ } from './util.js';
 
 const view = document.getElementById('view');
@@ -11,6 +12,7 @@ const ROUTES = [
   { name: 'barca', match: (h) => (h === '' || h === 'barca' ? '' : h.startsWith('parte-') ? h.slice(6) : null), render: renderBarca },
   { name: 'teoria', match: (h) => (h === 'teoria' ? '' : h.startsWith('teoria-') ? h.slice(7) : null), render: renderTeoria },
   { name: 'manovre', match: (h) => (h === 'manovre' ? '' : h.startsWith('manovra-') ? h.slice(8) : null), render: renderManovre },
+  { name: 'ormeggi', match: (h) => (h === 'ormeggi' ? '' : h.startsWith('ormeggio-') ? h.slice(9) : null), render: renderOrmeggi },
   { name: 'allenati', match: (h) => (h === 'allenati' ? '' : h.startsWith('quiz-') ? h.slice(5) : null), render: renderAllenati },
 ];
 
